@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your QR Code</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'qrgen/css/style.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="container"
+        style="max-height: 90vh; display: flex; flex-direction: column; justify-content: center; padding: 2rem;">
+        <button id="theme-toggle" class="theme-toggle" title="Toggle Theme">
+            <span id="theme-icon">🌙</span>
+        </button>
+        <h1 style="font-size: 1.5rem; margin-bottom: 1rem;">Your QR Code</h1>
+        <div class="result-box" style="text-align: center;">
+            {% if qr_log.image %}
+            <div
+                style="background: white; padding: 10px; border-radius: 12px; display: inline-block; box-shadow: var(--glass-shadow); margin-bottom: 1rem;">
+                <img src="{{ qr_log.image.url }}" alt="QR Code"
+                    style="max-width: 100%; max-height: 40vh; border-radius: 4px;">
+            </div>
+            <div style="margin-bottom: 1rem;">
+                <p style="color: var(--text-muted); font-size: 0.8rem;">Encoded Data:</p>
+                <strong style="font-size: 0.9rem; word-break: break-all;">{{ qr_log.data|truncatechars:30 }}</strong>
+            </div>
+            <div class="form-grid" style="gap: 1rem;">
+                <a href="{{ qr_log.image.url }}" download class="btn"
+                    style="background: #10b981; margin-top: 0; padding: 0.75rem; text-decoration: none; display: flex; align-items: center; justify-content: center;">Download</a>
+                <a href="{% url 'qrgen:index' %}" class="btn"
+                    style="background: var(--accent-color); margin-top: 0; padding: 0.75rem; text-decoration: none; display: flex; align-items: center; justify-content: center;">Back to Home</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeIcon = document.getElementById('theme-icon');
+        const html = document.documentElement;
+
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        html.setAttribute('data-theme', savedTheme);
+        themeIcon.textContent = savedTheme === 'dark' ? '🌙' : '☀️';
+
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            themeIcon.textContent = newTheme === 'dark' ? '🌙' : '☀️';
+        });
+    </script>
+</body>
+
+</html>
